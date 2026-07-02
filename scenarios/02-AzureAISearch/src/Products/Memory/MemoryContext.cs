@@ -36,13 +36,78 @@ public class MemoryContext
         _logger.LogInformation($"Azure Search Index Client  is null: {_azureSearchIndexClient is null}");
     }
 
+    // Ensures the Azure AI Search vector collection exists and is assigned.
+    // Safe to call multiple times; only creates the collection reference once.
+    private async Task EnsureCollectionInitializedAsync()
+    {
+        if (_productsCollection is null)
+        {
+            var vectorProductStore = new AzureAISearchVectorStore(_azureSearchIndexClient);
+            _productsCollection = vectorProductStore.GetCollection<string, ProductVector>("products");
+            await _productsCollection.EnsureCollectionExistsAsync();
+        }
+    }
+
+    // Builds the text that gets embedded for a product. Keep in sync between
+    // the bulk indexer and the incremental upsert so vectors stay consistent.
+    private static string BuildProductInfo(Product product) =>
+        $"[{product.Name}] is a product that costs [{product.Price}] and is described as [{product.Description}]";
+
+    // Embeds a single product and upserts it into the vector index. Called from the
+    // create/update endpoints so semantic search reflects changes without a restart.
+    public async Task<bool> UpsertProductAsync(Product product)
+    {
+        try
+        {
+            await EnsureCollectionInitializedAsync();
+
+            var productInfo = BuildProductInfo(product);
+            var result = await _embeddingGenerator.GenerateVectorAsync(productInfo);
+
+            var productVector = new ProductVector
+            {
+                Id = product.Id.ToString(),
+                Name = product.Name,
+                Description = product.Description,
+                Price = product.Price.ToString(),
+                ImageUrl = product.ImageUrl,
+                Vector = result
+            };
+
+            await _productsCollection.UpsertAsync(productVector);
+            _logger.LogInformation("Product upserted to vector index: {Product}", product.Name);
+            return true;
+        }
+        catch (Exception exc)
+        {
+            _logger.LogError(exc, "Error upserting product to vector index");
+            return false;
+        }
+    }
+
+    // Removes a product's vector from the index. Called from the delete endpoint so
+    // deleted products stop appearing in semantic search results.
+    public async Task<bool> DeleteProductAsync(int id)
+    {
+        try
+        {
+            await EnsureCollectionInitializedAsync();
+            await _productsCollection.DeleteAsync(id.ToString());
+            _logger.LogInformation("Product removed from vector index: {ProductId}", id);
+            return true;
+        }
+        catch (Exception exc)
+        {
+            _logger.LogError(exc, "Error deleting product from vector index");
+            return false;
+        }
+    }
+
     public async Task<bool> InitMemoryContextAsync(Context db)
     {
         _logger.LogInformation("Initializing memory context with Azure AI Search");
 
-        var vectorProductStore = new AzureAISearchVectorStore(_azureSearchIndexClient);
-        _productsCollection = vectorProductStore.GetCollection<string, ProductVector>("products");
-        await _productsCollection.EnsureCollectionExistsAsync();
+        await EnsureCollectionInitializedAsync();
 
         // define system prompt
         _systemPrompt = "あなたは役に立つアシスタントです。常に短くて面白いメッセージで返信します。答えがわからない場合は「わかりません」と答えます。アウトドアやキャンプ用品に関する質問にのみ回答します。それ以外の種類の質問については、アウトドアキャンプ用品に関する質問にのみお答えできることをユーザーに説明してください。チャットの会話内容は記憶しないでください。";
@@ -59,7 +124,7 @@ public class MemoryContext
             try
             {
                 _logger.LogInformation("Adding product to memory: {Product}", product.Name);
-                var productInfo = $"[{product.Name}] is a product that costs [{product.Price}] and is described as [{product.Description}]";
+                var productInfo = BuildProductInfo(product);
 
                 var result = await _embeddingGenerator.GenerateVectorAsync(productInfo);
 

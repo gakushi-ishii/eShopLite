@@ -45,7 +45,7 @@ public class MemoryContext
         await _productsCollection.EnsureCollectionExistsAsync();
 
         // define system prompt
-        _systemPrompt = "You are a useful assistant. You always reply with a short and funny message. If you do not know an answer, you say 'I don't know that.' You only answer questions related to outdoor camping products. For any other type of questions, explain to the user that you only answer outdoor camping products questions. Do not store memory of the chat conversation.";
+        _systemPrompt = "あなたは役に立つアシスタントです。常に短くて面白いメッセージで返信します。答えがわからない場合は「わかりません」と答えます。アウトドアやキャンプ用品に関する質問にのみ回答します。それ以外の種類の質問については、アウトドアキャンプ用品に関する質問にのみお答えできることをユーザーに説明してください。チャットの会話内容は記憶しないでください。";
 
         _logger.LogInformation("Get a copy of the list of products");
         // get a copy of the list of products
@@ -97,7 +97,7 @@ public class MemoryContext
 
         var response = new SearchResponse
         {
-            Response = $"I don't know the answer for your question. Your question is: [{search}]"
+            Response = $"ご質問の答えがわかりません。ご質問: [{search}]"
         };
 
         try
@@ -118,22 +118,22 @@ public class MemoryContext
                     if (product != null)
                     {
                         response.Products.Add(product);
-                        sbFoundProducts.AppendLine($"- Product {productPosition}:");
-                        sbFoundProducts.AppendLine($"  - Name: {product.Name}");
-                        sbFoundProducts.AppendLine($"  - Description: {product.Description}");
-                        sbFoundProducts.AppendLine($"  - Price: {product.Price}");
+                        sbFoundProducts.AppendLine($"- 商品 {productPosition}:");
+                        sbFoundProducts.AppendLine($"  - 商品名: {product.Name}");
+                        sbFoundProducts.AppendLine($"  - 説明: {product.Description}");
+                        sbFoundProducts.AppendLine($"  - 価格: {product.Price}");
                         productPosition++;
                     }
                 }
             }
 
             // let's improve the response message
-            var prompt = @$"You are an intelligent assistant helping clients with their search about outdoor products. 
-Generate a catchy and friendly message using the information below.
-Add a comparison between the products found and the search criteria.
-Include products details.
-    - User Question: {search}
-    - Found Products: 
+            var prompt = @$"あなたはアウトドア商品の検索についてお客様をお手伝いする賢いアシスタントです。
+以下の情報を使って、キャッチーでフレンドリーなメッセージを日本語で作成してください。
+見つかった商品と検索条件を比較した内容を加えてください。
+商品の詳細も含めてください。
+    - ユーザーの質問: {search}
+    - 見つかった商品: 
 {sbFoundProducts}";
 
             var messages = new List<ChatMessage>
@@ -150,7 +150,7 @@ Include products details.
         }
         catch (Exception ex)
         {
-            response.Response = $"An error occurred: {ex.Message}";
+            response.Response = $"エラーが発生しました: {ex.Message}";
             _logger.LogError(ex, "Error during search");
         }
         return response;

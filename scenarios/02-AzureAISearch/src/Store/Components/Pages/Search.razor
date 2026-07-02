@@ -5,21 +5,21 @@
 @attribute [StreamRendering(true)]
 @rendermode InteractiveServer
 
-<PageTitle>Search Products</PageTitle>
+<PageTitle>商品検索</PageTitle>
 
-<h1>Search Products</h1>
+<h1>商品検索</h1>
 
-<p>Search our amazing outdoor products that you can purchase.</p>
+<p>ご購入いただける、当店自慢のアウトドア商品を検索できます。</p>
 
 <div class="form-group">
-    <label for="search" class="form-label">Type your question:</label>
+    <label for="search" class="form-label">質問を入力してください:</label>
     <div class="input-group mb-3">
-        <input type="text" id="search" class="form-control" @bind="searchTerm" placeholder="Enter search term..." />
-        <button id="btnSearch" class="btn btn-primary" @onclick="DoSearch" type="submit">Search</button>
+        <input type="text" id="search" class="form-control" @bind="searchTerm" placeholder="検索キーワードを入力..." />
+        <button id="btnSearch" class="btn btn-primary" @onclick="DoSearch" type="submit">検索</button>
     </div>
     <div class="form-check form-switch mb-3">
         <InputCheckbox id="smartSearch2" @bind-Value="smartSearch" />
-        <label class="form-check-label" for="smartSearch">Use Semantic Search</label>
+        <label class="form-check-label" for="smartSearch">セマンティック検索を使用</label>
     </div>
     <hr />
     <p class="quote">@aiResponse</p>
@@ -28,17 +28,17 @@
 
 @if (products == null)
 {
-    <p><em>Loading...</em></p>
+    <p><em>読み込み中...</em></p>
 }
 else
 {
     <table class="table">
         <thead>
             <tr>
-                <th>Image</th>
-                <th>Name</th>
-                <th>Description</th>
-                <th>Price</th>
+                <th>画像</th>
+                <th>商品名</th>
+                <th>説明</th>
+                <th>価格</th>
             </tr>
         </thead>
         <tbody>

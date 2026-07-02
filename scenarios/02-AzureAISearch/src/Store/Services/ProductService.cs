@@ -75,6 +75,6 @@ public class ProductService
             _logger.LogError(ex, "Error during Search.");
         }
 
-        return new SearchResponse { Response = "No response" };
+        return new SearchResponse { Response = "応答がありません" };
     }    
 }

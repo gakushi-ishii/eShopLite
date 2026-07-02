@@ -118,8 +118,8 @@ public static class ProductEndpoints
             var response = new SearchResponse();
             response.Products = products;
             response.Response = products.Count > 0 ?
-                $"{products.Count} Products found for [{search}]" :
-                $"No products found for [{search}]";
+                $"[{search}] に一致する商品が {products.Count} 件見つかりました" :
+                $"[{search}] に一致する商品は見つかりませんでした";
             return response;
         })
             .WithName("SearchAllProducts")

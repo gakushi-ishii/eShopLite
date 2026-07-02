@@ -2,10 +2,21 @@ using Microsoft.Extensions.Hosting;
 
 var builder = DistributedApplication.CreateBuilder(args);
 
-var sqldb = builder.AddSqlServer("sql")
-    .WithDataVolume()
-    .WithLifetime(ContainerLifetime.Persistent)
-    .AddDatabase("sqldb");
+// Local run mode uses a persistent data volume for developer convenience.
+// In publish mode (Azure Container Apps) we skip the Azure File (CIFS) data
+// volume: the SQL Server container fails to mount it (permission denied,
+// mssql user cannot write to the root-owned CIFS share), which crash-loops
+// the container. The database is re-seeded on startup by DbInitializer, so
+// persistence is not required for the deployed demo.
+var sqlServer = builder.AddSqlServer("sql")
+    .WithLifetime(ContainerLifetime.Persistent);
+
+if (!builder.ExecutionContext.IsPublishMode)
+{
+    sqlServer.WithDataVolume();
+}
+
+var sqldb = sqlServer.AddDatabase("sqldb");
 
 // Four explicit Aspire parameters for Azure OpenAI (no opaque connection string in run mode).
 // User-secrets keys (set in eShopAppHost project):

@@ -5,25 +5,25 @@
 @inject IConfiguration Configuration
 @attribute [StreamRendering(true)]
 
-<PageTitle>Products</PageTitle>
+<PageTitle>商品一覧</PageTitle>
 
-<h1>Products</h1>
+<h1>商品一覧</h1>
 
-<p>Here are some of our amazing outdoor products that you can purchase.</p>
+<p>ご購入いただける、当店自慢のアウトドア商品の一部をご紹介します。</p>
 
 @if (products == null)
 {
-    <p><em>Loading...</em></p>
+    <p><em>読み込み中...</em></p>
 }
 else
 {
     <table class="table">
         <thead>
             <tr>
-                <th>Image</th>
-                <th>Name</th>
-                <th>Description</th>
-                <th>Price</th>
+                <th>画像</th>
+                <th>商品名</th>
+                <th>説明</th>
+                <th>価格</th>
             </tr>
         </thead>
         <tbody>

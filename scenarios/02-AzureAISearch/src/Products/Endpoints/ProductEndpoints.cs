@@ -70,7 +70,7 @@ public static class ProductEndpoints
         .Produces<Product>(StatusCodes.Status200OK)
         .Produces(StatusCodes.Status404NotFound);
 
-        group.MapPut("/{id}", async (int id, Product product, Context db) =>
+        group.MapPut("/{id}", async (int id, Product product, Context db, MemoryContext mc) =>
         {
             var affected = await db.Product
                 .Where(model => model.Id == id)
@@ -82,28 +82,45 @@ public static class ProductEndpoints
                   .SetProperty(m => m.ImageUrl, product.ImageUrl)
                 );
 
-            return affected == 1 ? Results.Ok() : Results.NotFound();
+            if (affected == 1)
+            {
+                // Re-embed and upsert so semantic search reflects the updated product.
+                product.Id = id;
+                await mc.UpsertProductAsync(product);
+                return Results.Ok();
+            }
+
+            return Results.NotFound();
         })
         .WithName("UpdateProduct")
         .Produces(StatusCodes.Status404NotFound)
         .Produces(StatusCodes.Status204NoContent);
 
-        group.MapPost("/", async (Product product, Context db) =>
+        group.MapPost("/", async (Product product, Context db, MemoryContext mc) =>
         {
             db.Product.Add(product);
             await db.SaveChangesAsync();
+            // Embed and add the new product to the vector index for semantic search.
+            await mc.UpsertProductAsync(product);
             return Results.Created($"/api/Product/{product.Id}", product);
         })
         .WithName("CreateProduct")
         .Produces<Product>(StatusCodes.Status201Created);
 
-        group.MapDelete("/{id}", async (int id, Context db) =>
+        group.MapDelete("/{id}", async (int id, Context db, MemoryContext mc) =>
         {
             var affected = await db.Product
                 .Where(model => model.Id == id)
                 .ExecuteDeleteAsync();
 
-            return affected == 1 ? Results.Ok() : Results.NotFound();
+            if (affected == 1)
+            {
+                // Remove the product's vector so it stops appearing in semantic search.
+                await mc.DeleteProductAsync(id);
+                return Results.Ok();
+            }
+
+            return Results.NotFound();
         })
         .WithName("DeleteProduct")
         .Produces<Product>(StatusCodes.Status200OK)
@@ -118,8 +135,8 @@ public static class ProductEndpoints
             var response = new SearchResponse();
             response.Products = products;
             response.Response = products.Count > 0 ?
-                $"{products.Count} Products found for [{search}]" :
-                $"No products found for [{search}]";
+                $"[{search}] に一致する商品が {products.Count} 件見つかりました" :
+                $"[{search}] に一致する商品は見つかりませんでした";
             return response;
         })
             .WithName("SearchAllProducts")

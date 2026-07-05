@@ -1,23 +1,40 @@
 ﻿@inherits LayoutComponentBase
 
-<div class="page">
-    <div class="sidebar">
-        <NavMenu />
-    </div>
+<div class="app-shell">
+    <header class="site-header">
+        <div class="site-header__inner">
+            <a class="brand" href="/">
+                <span class="brand__mark">e</span>
+                <span class="brand__text">
+                    <span class="brand__name">eShopLite</span>
+                    <span class="brand__sub">アウトドア用品店</span>
+                </span>
+            </a>
 
-    <main>
-        <div class="top-row px-4">
-            <a href="https://aka.ms/eshoplite/repo" target="_blank">Source Code</a>
+            <NavMenu />
+
+            <a class="site-header__repo" href="https://aka.ms/eshoplite/repo" target="_blank" rel="noopener">
+                ソースコード
+            </a>
         </div>
+    </header>
 
-        <article class="content px-4">
+    <main class="site-main">
+        <div class="container">
             @Body
-        </article>
+        </div>
     </main>
+
+    <footer class="site-footer">
+        <div class="container site-footer__inner">
+            <span class="site-footer__copy">© 2025 eShopLite</span>
+            <span class="site-footer__note">本サイトはデモ用途のサンプルです。実在の店舗・商品・価格ではありません。</span>
+        </div>
+    </footer>
 </div>
 
 <div id="blazor-error-ui">
-    An unhandled error has occurred.
-    <a href="" class="reload">Reload</a>
+    予期しないエラーが発生しました。
+    <a href="" class="reload">再読み込み</a>
     <a class="dismiss">🗙</a>
 </div>

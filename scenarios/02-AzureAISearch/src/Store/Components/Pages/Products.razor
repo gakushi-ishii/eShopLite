@@ -2,43 +2,48 @@
 @using DataEntities
 @using Store.Services
 @inject ProductService ProductService
-@inject IConfiguration Configuration
 @attribute [StreamRendering(true)]
 
-<PageTitle>Products</PageTitle>
+<PageTitle>商品一覧 | eShopLite</PageTitle>
 
-<h1>Products</h1>
-
-<p>Here are some of our amazing outdoor products that you can purchase.</p>
+<div class="page-head">
+    <h1>商品一覧</h1>
+    <p class="page-head__lead">アウトドアで活躍する道具のラインナップです。</p>
+</div>
 
 @if (products == null)
 {
-    <p><em>Loading...</em></p>
+    <div class="skeleton-grid">
+        @for (var i = 0; i < 8; i++)
+        {
+            <div class="skeleton-card"></div>
+        }
+    </div>
+}
+else if (products.Count == 0)
+{
+    <p class="state-note">商品が見つかりませんでした。</p>
 }
 else
 {
-    <table class="table">
-        <thead>
-            <tr>
-                <th>Image</th>
-                <th>Name</th>
-                <th>Description</th>
-                <th>Price</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var product in products)
-            {
-                <tr>
-                    <!-- Simulating images being hosted on a CDN -->
-                    <td><img height="80" width="80" src="https://raw.githubusercontent.com/MicrosoftDocs/mslearn-dotnet-cloudnative/main/dotnet-docker/Products/wwwroot/images/@product.ImageUrl" /></td>
-                    <td>@product.Name</td>
-                    <td>@product.Description</td>
-                    <td>@product.Price</td>
-                </tr>
-            }
-        </tbody>
-    </table>
+    <div class="product-grid">
+        @foreach (var product in products)
+        {
+            <article class="product-card">
+                <div class="product-card__media">
+                    <img src="https://raw.githubusercontent.com/MicrosoftDocs/mslearn-dotnet-cloudnative/main/dotnet-docker/Products/wwwroot/images/@product.ImageUrl"
+                         alt="@product.Name" loading="lazy" />
+                </div>
+                <div class="product-card__body">
+                    <div class="product-card__name">@product.Name</div>
+                    <div class="product-card__desc">@product.Description</div>
+                    <div class="product-card__price">
+                        ¥@product.Price.ToString("#,0")<span class="product-card__tax">税込</span>
+                    </div>
+                </div>
+            </article>
+        }
+    </div>
 }
 
 @code {
@@ -46,7 +51,6 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        // Simulate asynchronous loading to demonstrate streaming rendering
         await Task.Delay(500);
         products = await ProductService.GetProducts();
     }
